@@ -12,6 +12,7 @@ ShelfWise for Android was built in small steps. Each step adds one idea. The cod
 | 6 | BarcodeCapture and overlay | A **mode** processes frames; enable only the symbologies you need | `MainActivity.kt` |
 | 7 | Handle scans | **Listeners**; scans arrive on a background thread, so the UI changes in `runOnUiThread` | `MainActivity.kt`, `Product.kt` |
 | 8 | Voice screen | A second Activity; **Intents** and extras pass data between screens; system speech recogniser | `VoiceActivity.kt`, `activity_voice.xml` |
+| 9 | Needs and rules | Keep logic in **plain Kotlin objects** with no Android code, so it can be **unit tested** on the JVM; `enum class` ordering picks the worst verdict | `Needs.kt`, `Rules.kt`, `app/src/test/` |
 
 ## Kotlin you met along the way
 
@@ -20,6 +21,8 @@ ShelfWise for Android was built in small steps. Each step adds one idea. The cod
 - `?.let { }`, `?: return` (Elvis): handle null without crashes
 - `object : SomeListener { override fun ... }`: implement an interface on the spot
 - `data class`, `mapOf`, `setOf`, `associateBy`
+- `enum class`, `when`, `Regex`, `Pair` with `to`
+- Unit tests with JUnit: `@Test`, `assertEquals`
 
 ## Debugging habits
 

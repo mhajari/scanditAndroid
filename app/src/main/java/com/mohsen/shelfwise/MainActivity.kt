@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dataCaptureContext: DataCaptureContext
     private lateinit var barcodeCapture: BarcodeCapture
     private var camera: Camera? = null
-    private var needs = ""
+    private var needs = Needs()
 
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -51,7 +51,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        needs = intent.getStringExtra(EXTRA_NEEDS) ?: ""
+        // Turn the spoken text into rules once; every scan is checked against them.
+        needs = NeedsParser.parse(intent.getStringExtra(EXTRA_NEEDS) ?: "")
         Log.d(TAG, "Shopper needs: $needs")
 
         // 1. The context: holds the license and connects camera, mode and view.
@@ -80,8 +81,10 @@ class MainActivity : AppCompatActivity() {
                 val barcode = session.newlyRecognizedBarcode ?: return
                 Log.d(TAG, "Scanned: ${barcode.data} (${barcode.symbology})")
                 barcodeCapture.isEnabled = false // pause while the result is shown
-                val text = describe(barcode.data)
-                runOnUiThread { showResult(text) } // UI changes only on the main thread
+                val product = ProductCatalog.find(barcode.data)
+                val verdict = Rules.evaluate(product, needs)
+                Log.d(TAG, "Verdict for ${barcode.data}: $verdict")
+                runOnUiThread { showResult(barcode.data, product, verdict) } // UI changes only on the main thread
             }
         })
 
@@ -120,17 +123,13 @@ class MainActivity : AppCompatActivity() {
         camera?.switchToDesiredState(FrameSourceState.ON)
     }
 
-    private fun describe(code: String?): String {
-        val product = ProductCatalog.find(code) ?: return "Unknown product: $code"
-        val price = product.price?.let { "%.2f €".format(it) } ?: "No price yet"
-        return "${product.brand}\n${product.name}\n$price"
-    }
-
-    private fun showResult(text: String) {
-        val message = if (needs.isBlank()) text else "$text\n\nYou asked for: $needs"
+    private fun showResult(code: String?, product: Product?, verdict: Verdict) {
+        val header = product?.let { "${it.brand}\n${it.name}" } ?: "Barcode $code"
+        val reasons = verdict.reasons.joinToString("\n") { "• $it" }
+        val footer = if (needs.isEmpty) "" else "\n\n${needs.summary()}"
         AlertDialog.Builder(this)
-            .setTitle("Scanned")
-            .setMessage(message)
+            .setTitle(verdict.status.label)
+            .setMessage("$header\n\n$reasons$footer")
             .setCancelable(false)
             .setPositiveButton("Scan next") { _, _ -> barcodeCapture.isEnabled = true }
             .show()

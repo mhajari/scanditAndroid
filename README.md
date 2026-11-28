@@ -21,7 +21,9 @@ Check Logcat with the filter `tag:ShelfWise`. You should see `Scandit status: va
 |---|---|---|
 | Voice (start) | `VoiceActivity.kt`, `res/layout/activity_voice.xml` | Android speech recogniser (`RecognizerIntent`), text box as a fallback, passes the text to the scanner in an Intent extra |
 | Scanner | `MainActivity.kt` | Scandit scanning, see below |
-| Data | `Product.kt` | The test-shelf products (hand-made mock data) |
+| Data | `Product.kt` | The test-shelf products with allergens, traces, labels and price (hand-made mock data) |
+| Needs | `Needs.kt` | `NeedsParser` turns "gluten free, under 3 euros" into rules and reads them back ("I heard: no gluten, under 3 €.") |
+| Rules | `Rules.kt` | Decides ✅ Fits, ⚠️ Check, ❌ Avoid or ❔ No data per product, with one reason per rule |
 
 Scanner structure (same as Scandit's `BarcodeCaptureSimpleSample`):
 
@@ -30,6 +32,19 @@ Scanner structure (same as Scandit's `BarcodeCaptureSimpleSample`):
 - `BarcodeCapture`: the scanning mode. Only EAN-13/UPC-A, EAN-8 and UPC-E are enabled, because every extra symbology costs processing time.
 - `DataCaptureView` plus `BarcodeCaptureOverlay`: camera preview, highlights and viewfinder.
 - `BarcodeCaptureListener.onBarcodeScanned` runs on a **background thread**. The app pauses scanning and uses `runOnUiThread` to show the popup.
+
+## Verdicts
+
+| Verdict | When |
+|---|---|
+| ✅ Fits | Every rule is satisfied by the data |
+| ⚠️ Check the pack | "May contain traces", not labelled vegan, or no price yet. Missing data is never treated as safe. |
+| ❌ Avoid | Contains an allergen to avoid, or is over the budget |
+| ❔ No data | Barcode isn't in the product list |
+
+The overall verdict is the worst single rule. The rules are plain Kotlin with no AI, so the allergy decision is always predictable and testable.
+
+Try "gluten free, under 3 euros" on the test shelf: Rice Crackers = Fits, Corn Tortilla Chips = Check (traces), Wheat Crispbread = Avoid, Gluten-free Muesli = Avoid (4.95 €), Mystery Snack Bar = No data.
 
 ## Tests and CI
 
