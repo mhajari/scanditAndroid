@@ -1,0 +1,2 @@
+# scanditAndroid
+scanditAndroid example
