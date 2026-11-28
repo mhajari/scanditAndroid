@@ -1,0 +1,13 @@
+# Android Studio / Gradle
+.gradle/
+build/
+/app/build/
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific settings, including the Scandit license key. Never commit.
+local.properties
