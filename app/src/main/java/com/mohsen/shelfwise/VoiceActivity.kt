@@ -6,12 +6,14 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 
 /** Start screen: the shopper says (or types) what they need, then starts scanning. */
 class VoiceActivity : AppCompatActivity() {
@@ -39,6 +41,10 @@ class VoiceActivity : AppCompatActivity() {
         }
 
         needsText = findViewById(R.id.needsText)
+        val heardText = findViewById<TextView>(R.id.heardText)
+        // Read back what we understood every time the text changes (spoken or typed).
+        needsText.doAfterTextChanged { heardText.text = NeedsParser.parse(it.toString()).summary() }
+        heardText.text = Needs().summary()
         findViewById<Button>(R.id.speakButton).setOnClickListener { startListening() }
         findViewById<Button>(R.id.scanButton).setOnClickListener { openScanner() }
     }
